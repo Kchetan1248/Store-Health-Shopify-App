@@ -1,0 +1,162 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Note that some adapters may set a maximum length for the String type by default, please ensure your strings are long
+// enough when changing adapters.
+// See https://www.prisma.io/docs/orm/reference/prisma-schema-reference#string for more information
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Session {
+  id                  String    @id
+  shop                String
+  state               String
+  isOnline            Boolean   @default(false)
+  scope               String?
+  expires             DateTime?
+  accessToken         String
+  userId              BigInt?
+  firstName           String?
+  lastName            String?
+  email               String?
+  accountOwner        Boolean   @default(false)
+  locale              String?
+  collaborator        Boolean?  @default(false)
+  emailVerified       Boolean?  @default(false)
+  refreshToken        String?
+  refreshTokenExpires DateTime?
+}
+
+model Store {
+  id          String   @id @default(uuid())
+  shop        String   @unique
+  accessToken String?
+  isActive    Boolean  @default(true)
+  installedAt DateTime @default(now())
+
+  // Configurable Scoring Weights
+  weightContent    Int @default(25)
+  weightImages     Int @default(20)
+  weightSeo        Int @default(20)
+  weightAttributes Int @default(20)
+  weightStoreRules Int @default(15)
+
+  products  Product[]
+  rules     ProductRule[]
+  auditLogs AuditLog[]
+  jobs      Job[]
+}
+
+model Job {
+  id        String   @id @default(uuid())
+  storeId   String
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  type      String // e.g., "FULL_CATALOG_SCAN", "BULK_AI_FIX"
+  payload   String? // JSON stringified data
+  status    String   @default("PENDING") // PENDING, PROCESSING, COMPLETED, FAILED
+  progress  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Product {
+  id               String   @id @default(uuid())
+  storeId          String
+  store            Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  shopifyProductId String
+  title            String
+  status           String   @default("ACTIVE")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  analyses ProductAnalysis[]
+
+  @@unique([storeId, shopifyProductId])
+}
+
+model ProductAnalysis {
+  id              String   @id @default(uuid())
+  productId       String
+  product         Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  scoreOverall    Int      @default(0)
+  scoreContent    Int      @default(0)
+  scoreImages     Int      @default(0)
+  scoreSeo        Int      @default(0)
+  scoreAttributes Int      @default(0)
+  analyzedAt      DateTime @default(now())
+  fieldStatuses   String? // Stored as JSON string
+
+  issues ProductIssue[]
+}
+
+model ProductRule {
+  id          String  @id @default(uuid())
+  storeId     String
+  store       Store   @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name        String
+  condition   String // Stored as JSON string
+  targetField String
+  severity    String // CRITICAL, WARNING, RECOMMENDATION
+  isActive    Boolean @default(true)
+
+  issues ProductIssue[]
+}
+
+model ProductIssue {
+  id         String          @id @default(uuid())
+  analysisId String
+  analysis   ProductAnalysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  ruleId     String?
+  rule       ProductRule?    @relation(fields: [ruleId], references: [id], onDelete: SetNull)
+  field      String
+  message    String
+  severity   String // CRITICAL, WARNING, RECOMMENDATION
+  status     String          @default("OPEN") // OPEN, IGNORED, RESOLVED
+  originalValue String?      // To store things like Image IDs
+
+  recommendations ProductRecommendation[]
+}
+
+model ProductRecommendation {
+  id             String       @id @default(uuid())
+  issueId        String
+  issue          ProductIssue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  suggestedValue String
+  originalValue  String?      // Stores the original value before the AI fix
+  aiConfidence   Float        @default(0.0)
+  status         String       @default("PENDING") // PENDING, APPROVED, REJECTED
+  appliedAt      DateTime?    // Timestamp of when the fix was applied
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  storeId     String
+  store       Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  entity      String
+  entityId    String
+  action      String
+  beforeState String? // Stored as JSON string
+  afterState  String? // Stored as JSON string
+  triggeredBy String   @default("AUTOMATION") // MERCHANT, AUTOMATION
+  timestamp   DateTime @default(now())
+}
+
+model ProductBackup {
+  id              String   @id @default(uuid())
+  shop            String   // Shop domain
+  productId       String   // Shopify Product ID
+  batchId         String?  // Bulk update group ID
+  originalTitle   String?
+  originalHtml    String?
+  originalTags    String?
+  createdAt       DateTime @default(now())
+
+  @@index([shop, productId])
+  @@index([batchId])
+}
