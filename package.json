@@ -1,9 +1,16 @@
 {
-  "name": "app",
+  "name": "store-health",
+  "version": "0.1.0",
+  "description": "Open-source Shopify app that scores product catalog health and fixes issues with AI.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Kchetan1248/Store-Health-Shopify-App.git"
+  },
   "private": true,
   "scripts": {
     "build": "remix vite:build",
-    "dev": "shopify app dev --config shopify.app.store-health-pro.toml",
+    "dev": "shopify app dev",
     "config:link": "shopify app config link",
     "generate": "shopify app generate",
     "deploy": "shopify app deploy",
@@ -11,12 +18,13 @@
     "env": "shopify app env",
     "start": "remix-serve ./build/server/index.js",
     "docker-start": "npm run setup && npm run start",
-    "setup": "prisma generate && prisma migrate deploy",
+    "setup": "prisma generate && prisma db push --skip-generate",
     "lint": "eslint --cache --cache-location ./node_modules/.cache/eslint .",
     "shopify": "shopify",
     "prisma": "prisma",
     "graphql-codegen": "graphql-codegen",
-    "vite": "vite"
+    "vite": "vite",
+    "test": "vitest run"
   },
   "type": "module",
   "engines": {
@@ -55,7 +63,8 @@
     "eslint-config-prettier": "^10.0.1",
     "prettier": "^3.2.4",
     "typescript": "^5.2.2",
-    "vite": "^6.2.2"
+    "vite": "^6.2.2",
+    "vitest": "^3.2.4"
   },
   "workspaces": {
     "packages": [
