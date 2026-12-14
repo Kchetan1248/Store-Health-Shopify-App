@@ -1,15 +1,15 @@
 # System Architecture
 
 ## Overview
-Shopify AI Product Health & Catalog Guardian is a modern, embedded Shopify application. It continuously analyzes product catalogs to identify health issues and uses AI to recommend fixes, enabling merchants to manage their catalog quality at scale.
+Store Health is a modern, embedded Shopify application. It continuously analyzes product catalogs to identify health issues and uses AI to recommend fixes, enabling merchants to manage their catalog quality at scale.
 
 ## Core Technologies
 *   **Framework:** Remix (Shopify App Template)
 *   **Language:** TypeScript
-*   **Database:** PostgreSQL
+*   **Database:** SQLite via Prisma (switch the `provider` in `prisma/schema.prisma` to `postgresql` for production)
 *   **ORM:** Prisma
 *   **UI Library:** Shopify Polaris + Tailwind CSS
-*   **Queue System:** BullMQ (Redis) / Upstash QStash (depending on infrastructure constraints)
+*   **Queue System (planned):** BullMQ (Redis) / Upstash QStash
 
 ## High-Level Data Flow
 

@@ -1,7 +1,17 @@
 # Development Workflow & Standards
 
-## Setup Instructions (Placeholder)
-*(This section will be updated once the Shopify CLI initializes the project)*
+## Setup
+
+See [Getting started](../README.md#getting-started) in the README. In short:
+
+```bash
+npm install
+cp .env.example .env
+npx prisma db push
+npm run dev
+```
+
+Run `npm test` for the unit tests in `test/`.
 
 ## Architectural Rules
 1.  **Immutable Logic:** Do not rewrite working code unnecessarily. Always aim for additive changes.
@@ -25,6 +35,6 @@ Background jobs are crucial. The application must handle webhook processing and 
 *   Rely on Prisma's generated types for database models.
 
 ## Testing Strategy
-1.  **Unit Tests:** Vitest will be used for testing deterministic rules, health score math, and utility functions.
+1.  **Unit Tests:** Vitest covers the deterministic rules and health score math (`test/engine.test.ts`). Add tests there for new rules.
 2.  **Integration Tests:** Testing the Prisma database interactions and AI Service layer with mock providers.
 3.  **E2E Tests:** Playwright for testing the full Shopify App UI flow.
